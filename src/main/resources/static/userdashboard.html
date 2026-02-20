@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Kod Banking</title>
+    <link rel="stylesheet" href="/css/banking-background.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2),
+                        0 0 30px rgba(59, 130, 246, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            z-index: 100;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+        
+        .welcome-message {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #555;
+        }
+        
+        .check-balance-btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 1rem 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        .check-balance-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        .check-balance-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .balance-display {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: #f0f8ff;
+            border-radius: 5px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c5aa0;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .error {
+            color: red;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .success {
+            color: green;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        /* Party popper animation styles */
+        .party-popper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ff0000;
+            border-radius: 50%;
+            animation: confetti-fall 2s ease-out forwards;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .celebration-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 1001;
+            animation: celebration-pulse 1s ease-in-out infinite;
+            display: none;
+        }
+        
+        @keyframes celebration-pulse {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Modern Banking Background -->
+    <div class="banking-background">
+        <div class="gradient-overlay"></div>
+        <div class="bank-icon"></div>
+        <div class="kodbanking-title">KodBanking</div>
+        <div class="network-grid"></div>
+    </div>
+    
+    <div class="container">
+        <h1>User Dashboard</h1>
+        <div class="welcome-message">Welcome to Kod Banking! Your secure financial platform.</div>
+        
+        <button class="check-balance-btn" onclick="checkBalance()">Check Balance</button>
+        
+        <div id="balanceDisplay" class="balance-display"></div>
+        <div id="message"></div>
+        
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    
+    <!-- Party popper container -->
+    <div id="partyPopper" class="party-popper"></div>
+    
+    <!-- Celebration text -->
+    <div id="celebrationText" class="celebration-text">🎉 BALANCE REVEALED! 🎉</div>
+
+    <script>
+        // Check if user is logged in by checking for JWT token in localStorage
+        window.onload = async function() {
+            console.log('User dashboard loaded, checking for JWT token...');
+            
+            const token = localStorage.getItem('jwt_token');
+            console.log('JWT token found:', token ? 'Yes' : 'No');
+            
+            if (!token) {
+                console.log('No token found, redirecting to login');
+                window.location.href = '/login.html';
+            } else {
+                console.log('Token found, dashboard ready');
+            }
+        };
+        
+        async function checkBalance() {
+            try {
+                const token = localStorage.getItem('jwt_token');
+                
+                if (!token) {
+                    showMessage('No authentication token found. Please log in again.', 'error');
+                    // Redirect to login
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 2000);
+                    return;
+                }
+                
+                // Disable button during request
+                const button = document.querySelector('.check-balance-btn');
+                button.disabled = true;
+                button.textContent = 'Checking...';
+                
+                const response = await fetch('/api/user/balance', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+                
+                const data = await response.json();
+                
+                // Re-enable button
+                button.disabled = false;
+                button.textContent = 'Check Balance';
+                
+                if (response.ok) {
+                    const balanceDisplay = document.getElementById('balanceDisplay');
+                    balanceDisplay.innerHTML = `Your balance is: $${data.balance.toFixed(2)}`;
+                    balanceDisplay.style.display = 'block';
+                    
+                    showMessage('Balance retrieved successfully!', 'success');
+                    
+                    // Show celebration animation
+                    showCelebration();
+                } else {
+                    showMessage(data.error || 'Failed to retrieve balance', 'error');
+                }
+            } catch (error) {
+                // Re-enable button
+                const button = document.querySelector('.check-balance-btn');
+                button.disabled = false;
+                button.textContent = 'Check Balance';
+                
+                showMessage('An error occurred while checking balance: ' + error.message, 'error');
+                console.error('Error:', error);
+            }
+        }
+        
+        function showCelebration() {
+            const partyPopper = document.getElementById('partyPopper');
+            const celebrationText = document.getElementById('celebrationText');
+            
+            // Show celebration text
+            celebrationText.style.display = 'block';
+            
+            // Create confetti particles
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    
+                    // Random position
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    
+                    // Random color
+                    const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffa500', '#ff69b4'];
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    // Random size
+                    const size = Math.random() * 15 + 5;
+                    confetti.style.width = `${size}px`;
+                    confetti.style.height = `${size}px`;
+                    
+                    // Random animation duration
+                    const duration = Math.random() * 2 + 1;
+                    confetti.style.animationDuration = `${duration}s`;
+                    
+                    partyPopper.appendChild(confetti);
+                    
+                    // Remove confetti after animation completes
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, duration * 1000);
+                }, i * 20); // Stagger the confetti creation
+            }
+            
+            // Hide celebration elements after animation
+            setTimeout(() => {
+                celebrationText.style.display = 'none';
+                partyPopper.innerHTML = '';
+            }, 3000);
+        }
+        
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            
+            // Clear message after 5 seconds
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        function logout() {
+            // Remove JWT token from localStorage
+            localStorage.removeItem('jwt_token');
+            console.log('JWT token removed from localStorage');
+            
+            // Redirect to login page
+            window.location.href = '/login.html';
+        }
+    </script>
+    <script src="/js/banking-background.js"></script>
+</body>
+</html>
