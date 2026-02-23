@@ -1,84 +1,156 @@
-# Kod Banking Application
+# KodBank Enterprise
 
-A secure banking application with user registration, authentication, and balance checking functionality.
+A modern banking application with AI-powered customer service chatbot built with Spring Boot.
 
-## Features
+## 🏦 Features
 
-- User registration with default balance of $100,000
-- Secure login with JWT token authentication
-- Balance checking with animated display
-- Role-based access control (Customer role by default)
-- MySQL database integration with Aiven
-- Password encryption using BCrypt
+- **User Authentication**: Secure JWT-based authentication system
+- **Banking Dashboard**: User account management and balance checking
+- **KodAI Assistant**: AI-powered chatbot for banking inquiries
+- **Responsive UI**: Modern, mobile-friendly interface
+- **Role-based Access**: Customer and admin roles with proper authorization
 
-## Architecture
+## 🚀 Technologies Used
 
-### Database Tables
+- **Backend**: Spring Boot 3.2.0
+- **Security**: Spring Security with JWT
+- **Database**: H2 (in-memory) for development
+- **Frontend**: HTML5, CSS3, JavaScript
+- **Build Tool**: Apache Maven 3.9.12
 
-1. **KodUser**
-   - uid (Primary Key)
-   - username (Unique)
-   - email (Unique)
-   - password (Encrypted)
-   - balance (Default: 100000.0)
-   - phone
-   - role (Default: 'customer')
+## 📁 Project Structure
 
-2. **UserToken**
-   - tid (Primary Key)
-   - token
-   - uid (Foreign Key)
-   - expiry
+```
+src/
+├── main/
+│   ├── java/com/kod/banking/
+│   │   ├── config/           # Security and JWT configuration
+│   │   ├── controller/       # REST API controllers
+│   │   ├── dto/             # Data Transfer Objects
+│   │   ├── entity/          # JPA entities
+│   │   ├── repository/      # Data access layer
+│   │   ├── service/         # Business logic
+│   │   └── util/            # Utility classes
+│   └── resources/
+│       ├── static/          # Frontend HTML/CSS/JS files
+│       └── application.properties
+```
 
-### Tech Stack
+## 🔧 Key Components
 
-- Java 17
-- Spring Boot 3.2.0
-- Spring Security
-- JWT for authentication
-- MySQL with JPA/Hibernate
-- BCrypt for password hashing
-- HTML/CSS/JavaScript for frontend
+### Security Layer
+- **JWT Authentication**: Stateless token-based authentication
+- **Role-based Authorization**: Customer and admin access control
+- **CSRF Protection**: Disabled for REST APIs
+- **CORS Configuration**: Cross-origin resource sharing setup
 
-## How to Run
+### KodAI Chat System
+- **AI Integration**: Banking-specific chat responses
+- **Chat History**: Persistent conversation storage
+- **Real-time Messaging**: Instant response handling
 
-1. Make sure you have Java 17 and Maven installed
-2. Update the database configuration in `application.properties`:
+### User Management
+- **Registration/Login**: Secure user onboarding
+- **Balance Management**: Account balance tracking
+- **Dashboard Views**: Multiple user interface options
+
+## 🛠️ Setup Instructions
+
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/KalagiGanesh/kodbank-enterprise.git
+   cd kodbank-enterprise
    ```
-   spring.datasource.url=jdbc:mysql://localhost:3306/kodbanking
-   spring.datasource.username=your_username
-   spring.datasource.password=your_password
+
+2. **Build the project**:
+   ```bash
+   mvn clean compile
    ```
-3. Run the application:
-   ```
+
+3. **Run the application**:
+   ```bash
    mvn spring-boot:run
    ```
-4. Access the application at `http://localhost:8080`
 
-## API Endpoints
+4. **Access the application**:
+   - Open browser at `http://localhost:8081`
+   - Register a new account or login with existing credentials
 
-- `GET /` - Home page
-- `GET /register.html` - Registration page
-- `GET /login.html` - Login page
-- `GET /dashboard.html` - User dashboard
-- `POST /api/auth/register` - Register a new user
-- `POST /api/auth/login` - Authenticate user and return JWT
-- `GET /api/dashboard/balance` - Get user balance (requires authentication)
-- `GET /api/dashboard/balance-cookie` - Get user balance using cookie (requires authentication)
+## 🔐 Authentication Flow
 
-## Security
+1. User registers/login via `/api/auth/register` or `/api/auth/login`
+2. Server returns JWT token upon successful authentication
+3. Client stores token in localStorage
+4. All subsequent API calls include `Authorization: Bearer <token>` header
+5. Server validates token and grants access to protected resources
 
-- Passwords are encrypted using BCrypt
-- JWT tokens are used for authentication
-- Tokens are stored in the database for validation
-- All authenticated endpoints require valid JWT tokens
-- Tokens expire after 24 hours
+## 🎯 API Endpoints
 
-## Frontend
+### Authentication
+- `POST /api/auth/register` - User registration
+- `POST /api/auth/login` - User login
+- `POST /api/auth/logout` - User logout
 
-- Responsive design with gradient backgrounds
-- Registration form with validation
-- Login form with validation
-- Dashboard with balance checking
-- Animated party popper effect when displaying balance
-- Cookie-based authentication
+### Banking Services
+- `GET /api/user/balance` - Get account balance
+- `GET /api/dashboard/balance` - Dashboard balance endpoint
+
+### KodAI Chat
+- `POST /api/kodai/chat` - Send message to AI assistant
+- `GET /api/kodai/chat-history` - Retrieve chat history
+- `DELETE /api/kodai/clear-chat` - Clear chat history
+
+### Public Endpoints
+- `GET /api/health` - Application health check
+- Static files: HTML, CSS, JS assets
+
+## 🐛 Recent Fixes
+
+### HTTP 403 Forbidden Resolution
+- **Issue**: Users getting 403 errors accessing `/dashboard/kodai` and `/api/kodai/chat`
+- **Fix**: Updated SecurityConfig to allow authenticated users without strict role checks
+- **Result**: All authenticated users can now access KodAI features
+
+### JWT Token Storage Fix
+- **Issue**: Token not properly stored/retrieved in localStorage
+- **Fix**: Standardized token key to `"token"` across all frontend files
+- **Result**: Consistent token handling between login and chat functionality
+
+## 📱 Frontend Pages
+
+- `/index.html` - Landing page
+- `/login.html` - User login
+- `/register.html` - User registration
+- `/dashboard.html` - Main dashboard
+- `/userdashboard.html` - User-specific dashboard
+- `/dashboard-kodai.html` - KodAI chat interface
+- `/test-dashboard.html` - Testing dashboard
+
+## ⚙️ Configuration
+
+### Application Properties
+```properties
+server.port=8081
+spring.datasource.url=jdbc:h2:mem:testdb
+jwt.secret=KodBankingSecretKeyForJWTTokenGenerationAndValidation
+jwt.expiration=3600000
+```
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Commit your changes
+4. Push to the branch
+5. Create a Pull Request
+
+## 📄 License
+
+This project is proprietary and confidential.
+
+## 📞 Support
+
+For issues or questions, please contact the development team.
+
+---
+*Built with ❤️ using Spring Boot and modern web technologies*
