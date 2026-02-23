@@ -15,7 +15,7 @@ import java.util.Map;
 @CrossOrigin(origins = {"http://localhost:8080", "http://localhost:3000"})
 public class HealthController {
 
-    @GetMapping("/status")
+    @GetMapping
     public ResponseEntity<Map<String, Object>> healthCheck() {
         Map<String, Object> response = new HashMap<>();
         response.put("status", "UP");

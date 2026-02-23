@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Token Test</title>
+</head>
+<body>
+    <h1>Token Storage Test</h1>
+    <button onclick="testToken()">Test Token Storage</button>
+    <div id="result"></div>
+
+    <script>
+        async function testToken() {
+            // Clear any existing token
+            localStorage.removeItem('token');
+            
+            // Simulate login
+            const loginData = {
+                username: 'Ganesh',
+                password: 'password123'
+            };
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Store token with correct key
+                    localStorage.setItem('token', data.token);
+                    
+                    // Verify token is stored
+                    const storedToken = localStorage.getItem('token');
+                    
+                    document.getElementById('result').innerHTML = `
+                        <h2>✅ Token Storage Test PASSED</h2>
+                        <p><strong>Token stored successfully!</strong></p>
+                        <p>Token key: "token"</p>
+                        <p>Token length: ${storedToken.length} characters</p>
+                        <p>Token preview: ${storedToken.substring(0, 50)}...</p>
+                        <button onclick="testKodAI()">Test KodAI Access</button>
+                    `;
+                } else {
+                    document.getElementById('result').innerHTML = `
+                        <h2>❌ Login Failed</h2>
+                        <p>Error: ${data.error}</p>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <h2>❌ Error</h2>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+        
+        async function testKodAI() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('No token found!');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/kodai/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ message: 'Hello, test message' })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    document.getElementById('result').innerHTML += `
+                        <h2>✅ KodAI Test PASSED</h2>
+                        <p><strong>KodAI chat is working!</strong></p>
+                        <p>Response: ${data.message}</p>
+                        <button onclick="window.location.href='/dashboard-kodai.html'">Go to KodAI Dashboard</button>
+                    `;
+                } else {
+                    document.getElementById('result').innerHTML += `
+                        <h2>❌ KodAI Test Failed</h2>
+                        <p>Error: ${data.error || 'Unknown error'}</p>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML += `
+                    <h2>❌ KodAI Error</h2>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

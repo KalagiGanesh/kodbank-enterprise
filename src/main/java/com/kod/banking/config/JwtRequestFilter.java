@@ -59,9 +59,11 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             
             if (tokenValid) {
                 String role = jwtUtil.extractRole(jwtToken);
+                // Ensure role has ROLE_ prefix for Spring Security
+                String roleWithPrefix = role != null && role.startsWith("ROLE_") ? role : "ROLE_" + role.toUpperCase();
                 UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken =
                         new UsernamePasswordAuthenticationToken(username, null,
-                                java.util.Collections.singletonList(new SimpleGrantedAuthority(role)));
+                                java.util.Collections.singletonList(new SimpleGrantedAuthority(roleWithPrefix)));
                 usernamePasswordAuthenticationToken
                         .setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
@@ -80,8 +82,10 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                requestURI.equals("/register.html") ||
                requestURI.equals("/userdashboard.html") ||
                requestURI.equals("/dashboard.html") ||
+               requestURI.equals("/dashboard-kodai.html") ||
                requestURI.startsWith("/css/") ||
                requestURI.startsWith("/js/") ||
-               requestURI.startsWith("/images/");
+               requestURI.startsWith("/images/") ||
+               requestURI.startsWith("/api/health");
     }
 }

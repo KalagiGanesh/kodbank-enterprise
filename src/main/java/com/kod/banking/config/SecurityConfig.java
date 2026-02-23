@@ -54,16 +54,29 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf.disable()) // Disable CSRF for REST API
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/index.html", "/login.html", "/register.html", "/userdashboard.html", "/dashboard.html").permitAll()
+                // Public pages - no authentication required
+                .requestMatchers("/", "/index.html", "/login.html", "/register.html", "/userdashboard.html", "/dashboard.html", "/dashboard-kodai.html").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
+                
+                // Public API endpoints
                 .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
-                .requestMatchers("/api/auth/logout", "/api/user/balance").authenticated() // Logout and balance require authentication
+                .requestMatchers("/api/health").permitAll()
+                
+                // Authenticated API endpoints - ANY authenticated user can access
+                .requestMatchers("/api/auth/logout").authenticated()
+                .requestMatchers("/api/user/balance").authenticated()
+                .requestMatchers("/api/kodai/**").authenticated()  // KodAI API - authenticated only, no role check
+                
+                // Dashboard pages - authenticated only
+                .requestMatchers("/dashboard/**").authenticated()
+                
+                // All other requests require authentication
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // Stateless session
             )
             .headers(headers -> headers
                 .frameOptions(frameOptions -> frameOptions.deny())
@@ -75,6 +88,7 @@ public class SecurityConfig {
                 .xssProtection(xss -> xss.headerValue(XXssProtectionHeaderWriter.HeaderValue.ENABLED))
             );
 
+        // Add JWT filter before UsernamePasswordAuthenticationFilter
         http.addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

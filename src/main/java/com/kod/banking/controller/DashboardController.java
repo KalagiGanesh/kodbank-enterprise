@@ -33,7 +33,6 @@ public class DashboardController {
 
     // Endpoint to get user balance
     @GetMapping("/balance")
-    @PreAuthorize("hasRole('CUSTOMER') or hasRole('MANAGER') or hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> getBalance(@RequestHeader("Authorization") String authToken) {
         Map<String, Object> response = new HashMap<>();
 

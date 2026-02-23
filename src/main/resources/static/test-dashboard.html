@@ -3,114 +3,860 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test Dashboard Access</title>
+    <title>Test Dashboard - KodBank</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        * {
             margin: 0;
-            padding: 20px;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #7b68ee 50%, #9370db 75%, #da70d6 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: flex;
             min-height: 100vh;
         }
-        
-        .container {
-            background: white;
-            padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            max-width: 600px;
-            margin: 0 auto;
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 2rem 1rem;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
         }
-        
-        button {
-            padding: 0.75rem 1.5rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ffffff, #f0f0f0);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+        }
+
+        .logo i {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .brand-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .nav-links a i {
+            margin-right: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(220, 53, 69, 0.2);
             color: white;
             border: none;
-            border-radius: 5px;
-            font-size: 1rem;
+            border-radius: 8px;
             cursor: pointer;
-            margin: 10px;
+            margin-top: 2rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        
-        button:hover {
-            opacity: 0.9;
+
+        .logout-btn:hover {
+            background: rgba(220, 53, 69, 0.3);
         }
-        
-        .result {
-            margin: 20px 0;
-            padding: 15px;
-            border-radius: 5px;
-            background: #f5f5f5;
+
+        .logout-btn i {
+            margin-right: 0.5rem;
         }
-        
-        .success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
         }
-        
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-avatar i {
+            color: white;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-header i {
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+            color: #667eea;
+        }
+
+        .card-header h3 {
+            color: #333;
+        }
+
+        .card-content {
+            color: #666;
+        }
+
+        /* Balance Card Specific */
+        .balance-card {
+            grid-column: span 2;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c5aa0;
+            margin: 1rem 0;
+        }
+
+        .check-balance-btn {
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .check-balance-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .check-balance-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Transaction History */
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-type {
+            display: flex;
+            align-items: center;
+        }
+
+        .transaction-type i {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .debit {
+            color: #e74c3c;
+        }
+
+        .credit {
+            color: #27ae60;
+        }
+
+        /* AI Chat Section */
+        .ai-chat-section {
+            grid-column: span 2;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            height: 300px;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chat-header i {
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+            color: #667eea;
+        }
+
+        .chat-header h3 {
+            color: #333;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(248, 250, 252, 0.5);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            overflow-y: auto;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        .user-message {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            background: #f1f5f9;
+            color: #333;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 2px solid #e1e5f2;
+            border-radius: 12px;
+            font-size: 1rem;
+        }
+
+        .chat-input button {
+            padding: 0.8rem 1.2rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .suggestion-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 1px solid #e1e5f2;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Balance Display */
+        .balance-display {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f0f8ff, #e6f3ff);
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c5aa0;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
         .error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            color: #e74c3c;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .success {
+            color: #27ae60;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Party Popper Animation */
+        .party-popper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: #ffd700;
+            border-radius: 50%;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(1080deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .brand-name, .nav-links a span {
+                display: none;
+            }
+            
+            .nav-links a {
+                justify-content: center;
+                padding: 0.8rem;
+            }
+            
+            .nav-links a i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .balance-card, .ai-chat-section {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 1rem;
+            }
+            
+            .sidebar .logo-container {
+                display: none;
+            }
+            
+            .nav-links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            
+            .nav-links li {
+                margin-bottom: 0;
+            }
+            
+            .nav-links a {
+                flex: 1;
+                justify-content: center;
+                padding: 0.5rem;
+            }
+            
+            .nav-links a span {
+                display: inline;
+            }
+            
+            .logout-btn {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Dashboard Access Test</h1>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-university"></i>
+                </div>
+                <h2 class="brand-name">KodBank</h2>
+            </div>
+            
+            <ul class="nav-links">
+                <li><a href="#" class="active"><i class="fas fa-home"></i> <span>Home</span></a></li>
+                <li><a href="#"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+                <li><a href="#"><i class="fas fa-file-invoice-dollar"></i> <span>Loans</span></a></li>
+                <li><a href="dashboard-kodai.html"><i class="fas fa-robot"></i> <span>KodAI</span></a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+            </ul>
+            
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
         
-        <button onclick="testDirectAccess()">Test Direct Dashboard Access</button>
-        <button onclick="testRedirect()">Test Redirect to Dashboard</button>
-        <button onclick="checkCookies()">Check Cookies</button>
-        
-        <div id="result" class="result" style="display: none;"></div>
+        <div class="main-content">
+            <div class="header">
+                <h1>Test Dashboard</h1>
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span>Welcome back!</span>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="card balance-card">
+                    <div class="card-header">
+                        <i class="fas fa-wallet"></i>
+                        <h3>Check Balance</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>View your current account balance and recent transactions</p>
+                        <button class="check-balance-btn" onclick="checkBalance()">Check Balance</button>
+                        <div id="balanceDisplay" class="balance-display"></div>
+                        <div id="message"></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-list"></i>
+                        <h3>Recent Transactions</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="transaction-item">
+                            <div class="transaction-type">
+                                <i class="fas fa-shopping-cart debit"></i>
+                                <span>Grocery Store</span>
+                            </div>
+                            <div class="transaction-amount debit">-₹1,250</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-type">
+                                <i class="fas fa-arrow-down credit"></i>
+                                <span>Salary Deposit</span>
+                            </div>
+                            <div class="transaction-amount credit">+₹50,000</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-type">
+                                <i class="fas fa-home debit"></i>
+                                <span>Rent Payment</span>
+                            </div>
+                            <div class="transaction-amount debit">-₹15,000</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Analytics</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>Track your spending patterns and financial trends</p>
+                        <div style="height: 150px; background: #f8fafc; border-radius: 10px; margin-top: 1rem; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-chart-bar" style="font-size: 2rem; color: #667eea;"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <h3>Loans</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>Apply for loans or manage existing ones</p>
+                        <button style="margin-top: 1rem; padding: 0.5rem 1rem; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer;">Apply for Loan</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Security Center</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>Manage your account security and privacy settings</p>
+                        <div style="margin-top: 1rem;">
+                            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                                <i class="fas fa-check-circle" style="color: #27ae60; margin-right: 0.5rem;"></i>
+                                <span>Two-factor authentication</span>
+                            </div>
+                            <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                                <i class="fas fa-check-circle" style="color: #27ae60; margin-right: 0.5rem;"></i>
+                                <span>Last login: Today</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-bell"></i>
+                        <h3>Notifications</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>Stay updated with important alerts</p>
+                        <div style="margin-top: 1rem;">
+                            <div style="padding: 0.5rem; background: #f0f8ff; border-radius: 8px; margin-bottom: 0.5rem;">
+                                <i class="fas fa-check-circle" style="color: #27ae60;"></i> Account secured
+                            </div>
+                            <div style="padding: 0.5rem; background: #fff8f0; border-radius: 8px;">
+                                <i class="fas fa-exclamation-triangle" style="color: #f39c12;"></i> Review settings
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ai-chat-section">
+                    <div class="chat-header">
+                        <i class="fas fa-robot"></i>
+                        <h3>KodAI Assistant</h3>
+                    </div>
+                    <div class="chat-container" id="chatContainer">
+                        <div class="message ai-message">
+                            Hello! I'm KodAI, your personal banking assistant. How can I help you today?
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Ask me about loans, spending insights, or account details...">
+                        <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                    <div class="suggestions">
+                        <button class="suggestion-btn" onclick="sendSuggestion('loan eligibility')">Loan Eligibility</button>
+                        <button class="suggestion-btn" onclick="sendSuggestion('spending insights')">Spending Insights</button>
+                        <button class="suggestion-btn" onclick="sendSuggestion('credit score tips')">Credit Score Tips</button>
+                        <button class="suggestion-btn" onclick="sendSuggestion('transaction summary')">Transaction Summary</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
+    
+    <!-- Party popper container -->
+    <div id="partyPopper" class="party-popper"></div>
 
     <script>
-        function showResult(message, isSuccess = true) {
-            const resultDiv = document.getElementById('result');
-            resultDiv.innerHTML = message;
-            resultDiv.className = 'result ' + (isSuccess ? 'success' : 'error');
-            resultDiv.style.display = 'block';
-        }
-        
-        async function testDirectAccess() {
+        // Check if user is logged in
+        window.onload = async function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+            }
+        };
+
+        async function checkBalance() {
             try {
-                console.log('Testing direct access to dashboard.html');
-                const response = await fetch('/dashboard.html');
-                console.log('Dashboard response status:', response.status);
+                const token = localStorage.getItem('token');
+                
+                if (!token) {
+                    showMessage('No authentication token found. Please log in again.', 'error');
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 2000);
+                    return;
+                }
+                
+                const button = document.querySelector('.check-balance-btn');
+                button.disabled = true;
+                button.textContent = 'Checking...';
+                
+                const response = await fetch('/api/user/balance', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+                
+                const data = await response.json();
+                
+                button.disabled = false;
+                button.textContent = 'Check Balance';
                 
                 if (response.ok) {
-                    showResult('✅ Direct access to dashboard.html is working! Status: ' + response.status);
+                    const balanceDisplay = document.getElementById('balanceDisplay');
+                    balanceDisplay.innerHTML = `
+                        <div style="font-size: 1.2rem; color: #666; margin-bottom: 0.5rem;">Available Balance</div>
+                        ₹ ${data.balance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    `;
+                    balanceDisplay.style.display = 'block';
+                    
+                    showMessage('Balance retrieved successfully!', 'success');
+                    showCelebration();
                 } else {
-                    showResult('❌ Direct access failed. Status: ' + response.status, false);
+                    showMessage(data.error || 'Failed to retrieve balance', 'error');
                 }
             } catch (error) {
-                console.error('Error testing direct access:', error);
-                showResult('❌ Error testing direct access: ' + error.message, false);
+                const button = document.querySelector('.check-balance-btn');
+                button.disabled = false;
+                button.textContent = 'Check Balance';
+                
+                showMessage('An error occurred while checking balance: ' + error.message, 'error');
+                console.error('Error:', error);
             }
         }
         
-        function testRedirect() {
-            console.log('Testing redirect to dashboard');
-            showResult('Redirecting to dashboard.html...');
+        function showCelebration() {
+            const partyPopper = document.getElementById('partyPopper');
+            partyPopper.style.display = 'block';
+            partyPopper.innerHTML = '';
+            
+            // Create confetti particles
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    
+                    // Random position
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    
+                    // Random color (gold and blue as requested)
+                    const colors = ['#FFD700', '#FFA500', '#FF8C00', '#FF6347', '#1E90FF', '#00BFFF', '#87CEEB'];
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    // Random size
+                    const size = Math.random() * 15 + 5;
+                    confetti.style.width = `${size}px`;
+                    confetti.style.height = `${size}px`;
+                    
+                    // Random animation duration
+                    const duration = Math.random() * 2 + 1;
+                    confetti.style.animationDuration = `${duration}s`;
+                    
+                    partyPopper.appendChild(confetti);
+                    
+                    // Remove confetti after animation completes
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, duration * 1000);
+                }, i * 20); // Stagger the confetti creation
+            }
+            
+            // Hide celebration after animation
             setTimeout(() => {
-                window.location.href = '/dashboard.html';
+                partyPopper.style.display = 'none';
+            }, 3000);
+        }
+        
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            window.location.href = '/login.html';
+        }
+        
+        // Chat functionality
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(message, 'user');
+                input.value = '';
+                
+                // Simulate AI response after a delay
+                setTimeout(() => {
+                    simulateAIResponse(message);
+                }, 1000);
+            }
+        }
+        
+        function sendSuggestion(text) {
+            addMessage(text, 'user');
+            
+            // Simulate AI response after a delay
+            setTimeout(() => {
+                simulateAIResponse(text);
             }, 1000);
         }
         
-        function checkCookies() {
-            console.log('Current cookies:', document.cookie);
-            const cookies = document.cookie.split(';').map(cookie => cookie.trim());
-            showResult('Current cookies: ' + (cookies.length > 0 ? cookies.join(', ') : 'No cookies found'));
+        function addMessage(text, sender) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = text;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
         }
         
-        // Check if we're already on the dashboard
-        if (window.location.pathname === '/dashboard.html') {
-            showResult('✅ You are already on the dashboard page!');
+        function simulateAIResponse(userMessage) {
+            const responses = {
+                'loan eligibility': 'Based on your current financial standing, you may be eligible for a loan up to ₹5,00,000. Would you like to know more?',
+                'spending insights': 'Your spending has decreased by 15% compared to last month. Great job on managing expenses!',
+                'credit score tips': 'To improve your credit score: pay bills on time, keep utilization low, and monitor your credit report regularly.',
+                'transaction summary': 'You have 3 transactions this week totaling ₹15,000. Your largest expense was groceries worth ₹8,000.'
+            };
+            
+            const lowerMsg = userMessage.toLowerCase();
+            let response = "I'm here to assist with banking-related queries. I can help with loans, spending insights, and account details.";
+            
+            for (const [key, value] of Object.entries(responses)) {
+                if (lowerMsg.includes(key)) {
+                    response = value;
+                    break;
+                }
+            }
+            
+            addMessage(response, 'ai');
         }
+        
+        // Allow sending message with Enter key
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
     </script>
 </body>
 </html>

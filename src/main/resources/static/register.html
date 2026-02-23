@@ -3,145 +3,523 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Registration - Kod Banking</title>
+    <title>Create Account - KodBank</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        * {
             margin: 0;
             padding: 0;
-            min-height: 100vh;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #7b68ee 50%, #9370db 75%, #da70d6 100%);
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
         }
-        
-        .container {
-            background: white;
-            padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+
+        .split-screen {
+            display: flex;
             width: 100%;
-            max-width: 400px;
+            height: 100vh;
+            max-width: 1800px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            overflow: hidden;
         }
-        
-        h2 {
+
+        .left-panel {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            padding: 2rem;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            top: -150px;
+            left: -150px;
+        }
+
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            bottom: -100px;
+            right: -100px;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 2rem;
+            z-index: 2;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #ffffff, #f0f0f0);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: #667eea;
+        }
+
+        .brand-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+            z-index: 2;
+        }
+
+        .auth-btn {
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .register-btn {
+            background: white;
+            color: #667eea;
+        }
+
+        .login-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .right-panel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            height: auto;
+            max-height: 90vh;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            /* Custom scrollbar styling */
+            scrollbar-width: thin;
+            scrollbar-color: rgba(120,120,120,0.3) transparent;
+        }
+
+        .card h2 {
             text-align: center;
             color: #333;
-            margin-bottom: 1.5rem;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
         }
-        
+
         .form-group {
-            margin-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            position: relative;
         }
         
-        label {
+        #registerForm {
+            padding-bottom: 30px;
+        }
+
+        .form-group label {
             display: block;
             margin-bottom: 0.5rem;
             color: #555;
-            font-weight: bold;
+            font-weight: 500;
         }
-        
-        input, select {
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+        }
+
+        .form-group input, .form-group select {
             width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #ddd;
-            border-radius: 5px;
+            padding: 0.8rem 0.8rem 0.8rem 45px;
+            border: 2px solid #e1e5f2;
+            border-radius: 12px;
             font-size: 1rem;
-            box-sizing: border-box;
+            transition: all 0.3s ease;
+            background: rgba(248, 250, 252, 0.8);
         }
-        
-        button {
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn {
             width: 100%;
-            padding: 0.75rem;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Ensure no conflicting styles hide the register button */
+        .btn[type="submit"] {
+            display: none !important;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding: 20px 0 10px 0;
+            width: 100%;
+        }
+        
+        .register-btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            color: white;
             border: none;
-            border-radius: 5px;
-            font-size: 1rem;
             cursor: pointer;
-            margin-top: 1rem;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+            min-width: 150px;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
         }
         
-        button:hover {
-            opacity: 0.9;
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.4);
         }
         
-        .error {
-            color: red;
+        .register-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Custom scrollbar for Webkit browsers */
+        .card::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .card::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .card::-webkit-scrollbar-thumb {
+            background: rgba(120, 120, 120, 0.3);
+            border-radius: 10px;
+        }
+        
+        .card::-webkit-scrollbar-thumb:hover {
+            background: rgba(120, 120, 120, 0.5);
+        }
+
+        .password-strength {
+            height: 5px;
+            background: #eee;
+            border-radius: 3px;
             margin-top: 0.5rem;
-            font-size: 0.9rem;
+            overflow: hidden;
         }
-        
-        .success {
-            color: green;
-            margin-top: 0.5rem;
-            font-size: 0.9rem;
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            background: #ccc;
+            transition: width 0.3s ease, background 0.3s ease;
         }
-        
-        .login-link {
-            text-align: center;
-            margin-top: 1rem;
-        }
-        
-        .login-link a {
+
+        .show-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
             color: #667eea;
-            text-decoration: none;
+        }
+
+        .strength-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        .success {
+            color: #27ae60;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .split-screen {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .left-panel, .right-panel {
+                width: 100%;
+                height: auto;
+            }
+            
+            .left-panel {
+                padding: 3rem 2rem;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h2>Register</h2>
-        <form id="registerForm">
-            <div class="form-group">
-                <label for="uname">Username:</label>
-                <input type="text" id="uname" name="uname" required>
+    <div class="split-screen">
+        <div class="left-panel">
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-university"></i>
+                </div>
+                <h1 class="brand-name">KodBank</h1>
+                <p class="tagline">Your trusted partner for modern banking solutions</p>
             </div>
-            
-            <div class="form-group">
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" required>
+            <div class="auth-buttons">
+                <button class="auth-btn register-btn">Register</button>
+                <button class="auth-btn login-btn" onclick="location.href='/login.html'">Login</button>
             </div>
-            
-            <div class="form-group">
-                <label for="password">Password:</label>
-                <input type="password" id="password" name="password" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="phone">Phone:</label>
-                <input type="tel" id="phone" name="phone" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="role">Role:</label>
-                <select id="role" name="role" disabled>
-                    <option value="customer" selected>Customer</option>
-                </select>
-                <small>Role is fixed as Customer</small>
-            </div>
-            
-            <button type="submit">Register</button>
-        </form>
+        </div>
         
-        <div id="message"></div>
-        
-        <div class="login-link">
-            <p>Already have an account? <a href="/login.html">Login here</a></p>
+        <div class="right-panel">
+            <div class="card">
+                <h2>Create Account</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 2rem;">Join us today for a secure banking experience</p>
+                
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+                            <span class="show-password" onclick="togglePassword('password')">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-bar" id="strengthBar"></div>
+                        </div>
+                        <div class="strength-label" id="strengthLabel">Choose a strong password</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required>
+                            <span class="show-password" onclick="togglePassword('confirmPassword')">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="role">Account Type</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user-tag"></i>
+                            <select id="role" name="role" disabled>
+                                <option value="customer" selected>Customer</option>
+                            </select>
+                        </div>
+                        <small style="color: #666; font-size: 0.8rem;">Account type is fixed as Customer</small>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="register-btn">Register</button>
+                    </div>
+                </form>
+                
+                <div id="message"></div>
+                
+                <div class="links">
+                    <p>Already have an account? <a href="/login.html">Login here</a></p>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const icon = field.nextElementSibling.querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            let label = '';
+            
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthLabel = document.getElementById('strengthLabel');
+            
+            if (strength < 3) {
+                strengthBar.style.width = '30%';
+                strengthBar.style.background = '#e74c3c';
+                label = 'Weak password';
+            } else if (strength < 4) {
+                strengthBar.style.width = '60%';
+                strengthBar.style.background = '#f39c12';
+                label = 'Medium password';
+            } else if (strength < 5) {
+                strengthBar.style.width = '80%';
+                strengthBar.style.background = '#3498db';
+                label = 'Strong password';
+            } else {
+                strengthBar.style.width = '100%';
+                strengthBar.style.background = '#27ae60';
+                label = 'Very strong password!';
+            }
+            
+            strengthLabel.textContent = label;
+        }
+
+        document.getElementById('password').addEventListener('input', function(e) {
+            checkPasswordStrength(e.target.value);
+        });
+
         document.getElementById('registerForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                document.getElementById('message').innerHTML = '<div class="error">Passwords do not match!</div>';
+                return;
+            }
+            
             const formData = {
-                username: document.getElementById('uname').value,
+                username: document.getElementById('username').value,
                 email: document.getElementById('email').value,
-                password: document.getElementById('password').value,
+                password: password,
                 phone: document.getElementById('phone').value,
-                role: 'customer' // Fixed role
+                role: 'customer'
             };
             
             try {
@@ -155,16 +533,13 @@
                 
                 const data = await response.json();
                 
-                const messageDiv = document.getElementById('message');
-                
                 if (response.ok) {
-                    messageDiv.innerHTML = '<div class="success">' + data.message + '</div>';
-                    // Redirect to login page after successful registration
+                    document.getElementById('message').innerHTML = '<div class="success">' + data.message + '</div>';
                     setTimeout(() => {
                         window.location.href = '/login.html';
                     }, 2000);
                 } else {
-                    messageDiv.innerHTML = '<div class="error">' + data.error + '</div>';
+                    document.getElementById('message').innerHTML = '<div class="error">' + data.error + '</div>';
                 }
             } catch (error) {
                 document.getElementById('message').innerHTML = '<div class="error">An error occurred during registration</div>';
